@@ -11,7 +11,11 @@ OPTIONS = ["A", "B", "C", "D", "E"]
 @st.cache_resource
 def load_model():
     tokenizer = AutoTokenizer.from_pretrained(MODEL_DIR)
-    model = AutoModelForMultipleChoice.from_pretrained(MODEL_DIR)
+    model = AutoModelForMultipleChoice.from_pretrained(
+        MODEL_DIR,
+        torch_dtype=torch.float16,
+        low_cpu_mem_usage=True,
+    )
     model.eval()
     return tokenizer, model
 
@@ -47,7 +51,7 @@ if submitted:
         enc = {k: v.unsqueeze(0) for k, v in enc.items()}
 
         with torch.no_grad():
-            logits = model(**enc).logits
+            logits = model(**enc).logits.float()
         probs = F.softmax(logits, dim=1).squeeze(0).tolist()
 
         ranked = sorted(zip(OPTIONS, probs), key=lambda x: -x[1])
