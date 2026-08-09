@@ -63,7 +63,8 @@ if submitted:
 
 st.markdown("---")
 st.caption(
-    "Model: microsoft/deberta-v3-large fine-tuned with a multiple-choice head. "
-    "Trained on the Smart MCQ Solver Challenge dataset (2000 questions, 5 options each). "
+    "Model: microsoft/deberta-v3-large (fp16, compressed for lighter deployment) "
+    "fine-tuned with a multiple-choice head. Trained on the Smart MCQ Solver "
+    "Challenge dataset (2000 questions, 5 options each). "
     "Part of the DL & GenAI Project (25f1000347)."
 )

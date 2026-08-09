@@ -3,6 +3,9 @@
     "DebertaV2ForMultipleChoice"
   ],
   "attention_probs_dropout_prob": 0.1,
+  "bos_token_id": null,
+  "dtype": "float16",
+  "eos_token_id": null,
   "hidden_act": "gelu",
   "hidden_dropout_prob": 0.1,
   "hidden_size": 1024,
@@ -28,8 +31,8 @@
   "position_buckets": 256,
   "relative_attention": true,
   "share_att_key": true,
-  "torch_dtype": "float32",
-  "transformers_version": "4.51.3",
+  "tie_word_embeddings": true,
+  "transformers_version": "5.14.1",
   "type_vocab_size": 0,
   "vocab_size": 128100
 }
