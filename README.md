@@ -13,6 +13,7 @@ project/
 ├── model/           - saved model files (used by app.py)
 ├── app.py           - Streamlit deployment app
 ├── requirements.txt
+├── environment.yaml
 └── README.md
 ```
 
