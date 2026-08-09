@@ -1,4 +1,12 @@
-streamlit
+pandas
+numpy
+scikit-learn
 torch
-transformers
+transformers==4.51.3
 sentencepiece
+sentence-transformers
+faiss-cpu
+peft
+wandb
+matplotlib
+streamlit

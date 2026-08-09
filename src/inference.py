@@ -1,3 +1,5 @@
+# compare all 5 models on the same holdout, then combine with either a weighted
+# average (random weight search) or a logistic-regression stacker, whichever wins
 hold_labels = train["label"].values[va_idx_l]
 cands = {
     "deberta-v3-base-cv": (deb_oof[va_idx_l], deb_test),
@@ -42,6 +44,7 @@ else:
     print("using weighted ensemble")
 
 
+# side-by-side comparison of every model against the Milestone-1 baselines
 comparison = pd.DataFrame({
     "model": ["majority baseline", "TF-IDF baseline", "roberta-base", "deberta-v3-large", "electra-large", "deberta-v3-base", "bilstm (inflated)"],
     "holdout_map@3": [0.421, 0.296, map_at_3(rob_oof[va_idx_l], hold_labels), map_at_3(large_val, hold_labels),
@@ -55,6 +58,8 @@ plt.tight_layout(); plt.show()
 comparison
 
 
+# take the top-3 options per row from the winning ensemble and write submission.csv
+# in the required "ID,Prediction" format
 order = np.argsort(-final_probs, axis=1)[:, :3]
 preds = [" ".join(OPTIONS[i] for i in row) for row in order]
 

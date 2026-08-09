@@ -1,3 +1,4 @@
+# implements the competition metric exactly: 1, 1/2, 1/3 credit for the correct answer at rank 1/2/3
 def map_at_3(probs, labels):
     preds = np.argsort(-probs, axis=1)[:, :3]
     score = 0.0
@@ -18,6 +19,8 @@ def compute_metrics(eval_pred):
     }
 
 
+# shared TrainingArguments builder so every model uses the same stable settings
+# (fp32, cosine LR schedule, label smoothing, early stopping on map@3)
 def make_args(run_name, bs, accum, lr, epochs, grad_ckpt):
     return TrainingArguments(
         output_dir=f"out_{run_name}",
@@ -45,6 +48,7 @@ def make_args(run_name, bs, accum, lr, epochs, grad_ckpt):
     )
 
 # gives earlier layers a smaller LR than later layers/head, standard trick for fine-tuning big transformers
+# layer-wise LR decay: earlier transformer layers get a smaller LR than later layers/head
 def build_llrd_optimizer(model, base_lr, decay=0.9, weight_decay=0.01):
     backbone = getattr(model, "deberta", None)
     if backbone is None:
@@ -60,6 +64,8 @@ def build_llrd_optimizer(model, base_lr, decay=0.9, weight_decay=0.01):
         lr *= decay
     return torch.optim.AdamW(groups, lr=base_lr)
 
+# trains one model on one fold, logs to W&B, cleans up local checkpoint/wandb folders
+# afterward to avoid running out of Kaggle disk space
 def run_fold(model_name, tr_fold, va_fold, test_df, max_len, bs, accum, lr, epochs,
              grad_ckpt, run_name, save_dir=None, llrd=False):
     tokenizer = AutoTokenizer.from_pretrained(model_name)
@@ -96,6 +102,8 @@ def run_fold(model_name, tr_fold, va_fold, test_df, max_len, bs, accum, lr, epoc
     test_probs = F.softmax(torch.tensor(test_logits), dim=1).numpy()
     return val_probs, test_probs
 
+# stratified k-fold wrapper around run_fold, returns out-of-fold predictions
+# (more trustworthy than a single small holdout, especially with only 2000 rows)
 def run_cv(model_name, short, max_len, bs, accum, lr, epochs, n_folds=3):
     oof = np.zeros((len(train), 5))
     test_probs = np.zeros((len(test), 5))
@@ -113,12 +121,15 @@ def run_cv(model_name, short, max_len, bs, accum, lr, epochs, n_folds=3):
     return oof, test_probs
 
 
+# Model 1: DeBERTa-v3-base, pretrained model requirement
 deb_oof, deb_test = run_cv("microsoft/deberta-v3-base", "deberta-v3-base", MAX_LEN, 4, 4, 1e-5, 3)
 
 
+# Model 2: RoBERTa-base, model-of-choice requirement
 rob_oof, rob_test = run_cv("roberta-base", "roberta-base", MAX_LEN, 4, 4, 2e-5, 3)
 
 
+# Model 3 (bonus): DeBERTa-v3-large with LLRD, single split since 5-fold would be too slow
 tr_idx_l, va_idx_l = train_test_split(np.arange(len(train)), test_size=0.1,
                                       random_state=SEED, stratify=train["label"])
 large_val, large_test = run_fold("microsoft/deberta-v3-large",
@@ -127,11 +138,14 @@ large_val, large_test = run_fold("microsoft/deberta-v3-large",
                                  save_dir="/kaggle/working/deberta_v3_large_mcq", llrd=True)
 
 
+# Model 4 (bonus): ELECTRA-large, different pretraining objective for ensemble diversity
 ele_val, ele_test = run_fold("google/electra-large-discriminator",
                              train.iloc[tr_idx_l], train.iloc[va_idx_l], test,
                              MAX_LEN, 1, 16, 6e-6, 2, True, "electra-large")
 
 
+# Model 5: from-scratch BiLSTM, the required from-scratch model - own tokenizer/vocab,
+# embedding + BiLSTM + mean pooling, trained without the Trainer API
 def simple_tokens(text):
     return re.findall(r"[a-z0-9]+", text.lower())
 

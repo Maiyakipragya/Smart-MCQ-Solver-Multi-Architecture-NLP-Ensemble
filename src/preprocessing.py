@@ -1,7 +1,9 @@
+# install a pinned transformers version - newer releases broke DeBERTa loading for me
 %pip install -q "transformers==4.51.3" "sentencepiece"
 
 
 import os
+# force single-GPU training, multi-GPU DataParallel caused issues with the MCQ head
 os.environ["CUDA_VISIBLE_DEVICES"] = "0"
 import gc, random, re, shutil
 import numpy as np
@@ -36,6 +38,7 @@ if os.environ.get("WANDB_API_KEY"):
     USE_WANDB = True
 
 
+# locate train/test/sample_submission without depending on the exact dataset folder name
 DATA_DIR = "/kaggle/input"
 def find_file(name):
     for root, _, files in os.walk(DATA_DIR):
@@ -87,11 +90,13 @@ te_lens = pair_len(test.sample(300, random_state=SEED))
 print("train len p50/p95/p99/max:", np.percentile(tr_lens, [50, 95, 99]).round(1), tr_lens.max())
 print("test  len p50/p95/p99/max:", np.percentile(te_lens, [50, 95, 99]).round(1), te_lens.max())
 # cap at 384 so the large model still fits in memory
+# cap at 384 so the large model still fits in memory, based on the 99th percentile token length below
 MAX_LEN = int(min(384, max(np.percentile(tr_lens, 99), np.percentile(te_lens, 99)) + 8))
 print("MAX_LEN:", MAX_LEN)
 del probe_tok
 
 
+# turns one row into 5 (prompt, option) pairs for the multiple-choice model
 class MCQDataset(Dataset):
     def __init__(self, df, tokenizer, max_len):
         self.df = df.reset_index(drop=True)
@@ -108,6 +113,7 @@ class MCQDataset(Dataset):
         item["label"] = int(row["label"]) if "label" in row else 0
         return item
 
+# pads a batch and reshapes it to (batch, 5, seq_len), the shape AutoModelForMultipleChoice expects
 class CollatorMC:
     def __init__(self, tokenizer):
         self.tokenizer = tokenizer
