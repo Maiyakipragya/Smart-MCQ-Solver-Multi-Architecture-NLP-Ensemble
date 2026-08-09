@@ -1,4 +1,4 @@
-# DL-25f1000347-notebook-t22026
+# Smart MCQ Solver — DL & GenAI Project
 
 Name: Pragya Medhatiya
 ID: 25f1000347
@@ -9,6 +9,7 @@ project/
 ├── notebooks/       - training/inference/EDA notebooks (milestone-1.ipynb ... milestone-5.ipynb, final notebook)
 ├── src/             - preprocessing.py, train.py, inference.py
 ├── reports/         - milestone and final reports
+├── data/            - dataset info (see data/README.md; raw files not committed, sourced from Kaggle)
 ├── model/           - saved model files (used by app.py)
 ├── app.py           - Streamlit deployment app
 ├── requirements.txt
