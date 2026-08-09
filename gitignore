@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# Training / experiment artifacts
+wandb/
+out_*/
+*.log
+checkpoint-*/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Large local backups (not meant for the repo)
+model_old/
