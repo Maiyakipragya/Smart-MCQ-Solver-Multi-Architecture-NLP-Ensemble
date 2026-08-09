@@ -1,0 +1,21 @@
+name: smart-mcq-solver
+channels:
+  - pytorch
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - pandas
+      - numpy
+      - scikit-learn
+      - torch
+      - transformers==4.51.3
+      - sentencepiece
+      - sentence-transformers
+      - faiss-cpu
+      - peft
+      - wandb
+      - matplotlib
+      - streamlit
