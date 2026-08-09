@@ -7,7 +7,11 @@
 
 ```
 project/
-├── notebooks/
-├── scripts/
-└── data/
+├── notebooks/       - training/inference/EDA notebooks
+├── src/             - preprocessing.py, train.py, inference.py
+├── reports/         - milestone and final reports
+├── model/           - saved model files (used by app.py)
+├── app.py           - Streamlit deployment app
+├── requirements.txt
+└── README.md
 ```
