@@ -8,7 +8,7 @@ ID: 25f1000347
 project/
 ├── notebooks/       - training/inference/EDA notebooks (milestone-1.ipynb ... milestone-5.ipynb, final notebook)
 ├── src/             - preprocessing.py, train.py, inference.py
-├── reports/         - final project report covering problem statement, methodology, model architecture, training details, evaluation, error analysis, insights, deployment,                        and future work.
+├── reports/         - final project report covering problem statement, methodology, model architecture, training details, evaluation, error analysis, insights, deployment, and future work.
 ├── data/            - dataset info (see data/README.md; raw files not committed, sourced from Kaggle)
 ├── model/           - saved model files (used by app.py)
 ├── app.py           - Streamlit deployment app
